@@ -17,6 +17,16 @@ The machine is wiped every time a session ends. Nothing you install stays.
 3. Wait about 3 to 5 minutes. Open the run. In the log, or in the run's **Summary** page, you will see a line that says `OPEN THIS LINK`.
 4. Open that link in the Quest browser or on your iPad. Type your `VNC_PASSWORD` when asked.
 
+## The Blue OS app (APK)
+
+The **Build APK** workflow builds a small Android app for the headset. It opens your desktop link full screen, and it can fetch the newest link from this repo, so you do not have to type it.
+
+1. Open the **Actions** tab, choose **Build APK**, then **Run workflow**. It also runs by itself whenever the `android` folder changes.
+2. When it finishes, open **Releases** on the repo's main page. The file `BlueOS.apk` is on the `apk-latest` release.
+3. Installing it on a Quest is the hard part. A Quest only accepts apps from outside the store after you turn on developer mode, and you normally install them from a PC, or an Android phone, with SideQuest. An iPad cannot install it. The app is built but I have not confirmed that it installs on your headset, or that its web view works there. The page in the Quest browser works without any of this.
+
+The link is saved in `current-link.txt` in this repo while a desktop is running, and reset to `none` when it ends. Because the repo is public, that file is public too.
+
 ## While you are using it
 
 - Save anything you want to keep in `C:\work`. When the session ends, that folder is uploaded to the run as an artifact called `work-folder`, kept for 7 days.

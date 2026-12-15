@@ -20,10 +20,15 @@ jobs:
   desktop:
     runs-on: windows-latest
     timeout-minutes: 355
+    permissions:
+      contents: write
     env:
       VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
       MINUTES: ${{ inputs.minutes }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Check the password secret
         shell: pwsh
         run: |
@@ -74,6 +79,8 @@ jobs:
           Write-Host "OPEN THIS LINK: $link"
           Write-Host "Password: the VNC_PASSWORD secret you saved."
           Add-Content $env:GITHUB_STEP_SUMMARY "### Your Windows desktop is up`n`nOpen: $link`n`nPassword: your VNC_PASSWORD secret.`n`nTo end early, create C:\work\STOP.txt on the desktop or cancel this run."
+          # Let the Blue OS app find the link without typing it.
+          & "$env:GITHUB_WORKSPACE\scripts\set-link.ps1" -Text $link
 
       - name: Keep the desktop on
         shell: pwsh
@@ -85,6 +92,12 @@ jobs:
             if (Test-Path C:\work\STOP.txt) { Write-Host "STOP.txt found, ending."; break }
             Start-Sleep -Seconds 15
           }
+
+      - name: Clear the saved link
+        if: always()
+        shell: pwsh
+        run: |
+          & "$env:GITHUB_WORKSPACE\scripts\set-link.ps1" -Text "none"
 
       - name: Save the work folder
         if: always()
