@@ -1,0 +1,96 @@
+name: Windows desktop
+
+# Starts a Windows machine on GitHub's servers and gives you a link to see and
+# control it in any browser (Quest browser, iPad, phone). Run it from the
+# Actions tab with "Run workflow". The machine is wiped when the run ends.
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to keep the desktop on (5 to 340)"
+        required: true
+        default: "120"
+
+concurrency:
+  group: windows-desktop
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 355
+    env:
+      VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+      MINUTES: ${{ inputs.minutes }}
+    steps:
+      - name: Check the password secret
+        shell: pwsh
+        run: |
+          $pw = $env:VNC_PASSWORD
+          if (-not $pw -or $pw.Length -lt 6 -or $pw.Length -gt 8) {
+            throw "Add a repository secret named VNC_PASSWORD that is 6 to 8 characters long. See the README."
+          }
+          New-Item -ItemType Directory -Force C:\work | Out-Null
+          Set-Content C:\work\README.txt "Save anything you want to keep in this folder. It is uploaded when the session ends. To end the session early, create a file named STOP.txt in this folder."
+
+      - name: Install the screen-sharing server
+        shell: pwsh
+        run: |
+          $args = "ADDLOCAL=Server SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=1 VALUE_OF_PASSWORD=$env:VNC_PASSWORD SET_USECONTROLAUTHENTICATION=1 VALUE_OF_USECONTROLAUTHENTICATION=1 SET_CONTROLPASSWORD=1 VALUE_OF_CONTROLPASSWORD=$env:VNC_PASSWORD"
+          choco install tightvnc -y --no-progress --installarguments="$args"
+          Start-Service tvnserver -ErrorAction SilentlyContinue
+          $up = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            if ((Test-NetConnection -ComputerName 127.0.0.1 -Port 5900 -WarningAction SilentlyContinue).TcpTestSucceeded) { $up = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $up) { throw "The screen-sharing server did not start on port 5900." }
+
+      - name: Start the browser viewer
+        shell: pwsh
+        run: |
+          python -m pip install --quiet websockify
+          git clone --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git C:\noVNC
+          Start-Process python -ArgumentList '-m','websockify','--web','C:\noVNC','127.0.0.1:6080','127.0.0.1:5900' -WindowStyle Hidden
+          Start-Sleep -Seconds 5
+          if (-not (Test-NetConnection -ComputerName 127.0.0.1 -Port 6080 -WarningAction SilentlyContinue).TcpTestSucceeded) { throw "The browser viewer did not start on port 6080." }
+
+      - name: Open the tunnel and print the link
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe -OutFile C:\cloudflared.exe
+          Start-Process C:\cloudflared.exe -ArgumentList 'tunnel','--url','http://127.0.0.1:6080','--no-autoupdate','--logfile','C:\cloudflared.log' -WindowStyle Hidden
+          $url = $null
+          for ($i = 0; $i -lt 45; $i++) {
+            Start-Sleep -Seconds 2
+            if (Test-Path C:\cloudflared.log) {
+              $m = Select-String -Path C:\cloudflared.log -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
+              if ($m) { $url = $m.Matches[0].Value; break }
+            }
+          }
+          if (-not $url) { throw "The tunnel did not give a link. Run the workflow again." }
+          $link = "$url/vnc.html?autoconnect=1&resize=scale"
+          Write-Host "OPEN THIS LINK: $link"
+          Write-Host "Password: the VNC_PASSWORD secret you saved."
+          Add-Content $env:GITHUB_STEP_SUMMARY "### Your Windows desktop is up`n`nOpen: $link`n`nPassword: your VNC_PASSWORD secret.`n`nTo end early, create C:\work\STOP.txt on the desktop or cancel this run."
+
+      - name: Keep the desktop on
+        shell: pwsh
+        run: |
+          $mins = [Math]::Min([Math]::Max([int]$env:MINUTES, 5), 340)
+          $end = (Get-Date).AddMinutes($mins)
+          Write-Host "Desktop stays on until $end (UTC), or until C:\work\STOP.txt exists."
+          while ((Get-Date) -lt $end) {
+            if (Test-Path C:\work\STOP.txt) { Write-Host "STOP.txt found, ending."; break }
+            Start-Sleep -Seconds 15
+          }
+
+      - name: Save the work folder
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: work-folder
+          path: C:\work
+          if-no-files-found: ignore
+          retention-days: 7

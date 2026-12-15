@@ -1,0 +1,36 @@
+# Blue OS: a Windows desktop in your browser
+
+This repo starts a real Windows machine on GitHub's servers and gives you a link to it. Open the link in the Quest browser, on an iPad, or on a phone, and you see and control the Windows desktop.
+
+The machine is wiped every time a session ends. Nothing you install stays.
+
+## Set it up once
+
+1. In this repo, open **Settings**, then **Secrets and variables**, then **Actions**.
+2. Choose **New repository secret**.
+3. Name it `VNC_PASSWORD`. For the value, pick a password that is 6 to 8 characters long. This is the password you type to get into the desktop. Do not share it.
+
+## Start a desktop
+
+1. Open the **Actions** tab, choose **Windows desktop**, then **Run workflow**.
+2. Pick how many minutes you want (5 to 340) and start it.
+3. Wait about 3 to 5 minutes. Open the run. In the log, or in the run's **Summary** page, you will see a line that says `OPEN THIS LINK`.
+4. Open that link in the Quest browser or on your iPad. Type your `VNC_PASSWORD` when asked.
+
+## While you are using it
+
+- Save anything you want to keep in `C:\work`. When the session ends, that folder is uploaded to the run as an artifact called `work-folder`, kept for 7 days.
+- To end early, create a file named `STOP.txt` in `C:\work`, or press **Cancel workflow** on the run.
+
+## What to expect
+
+- **It has not been tested yet.** I wrote it without being able to run it. If the first run fails, open the failed step in the log, copy the error, and use it to fix the step.
+- **No graphics card.** These machines run Windows in software. Notepad, a browser, and Git are fine. Roblox Studio may open but run slowly or not at all. SteamVR will not work.
+- **Small screen.** The desktop is a small size by default.
+- **Free minutes.** In a public repo, GitHub's standard runners are free. In a private repo, the free plan gives you 2,000 minutes a month, and Windows counts double, so about 16 hours.
+
+## Things to know before you use it
+
+- **This repo is public.** Anyone can read the logs, including the link. Only your password stops them from getting in, so make it hard to guess. A private repo is safer. You can change that in **Settings**, then **General**, at the bottom.
+- **GitHub's rules.** GitHub says Actions should be used for building, testing and publishing software. Running a remote desktop is outside that, and GitHub could limit or close an account for it. Use it for short sessions and at your own risk.
+- **No sign-ins.** Do not log in to anything important on this machine. It is shared hardware that you do not control.
