@@ -1,5 +1,7 @@
 # Blue OS: a Windows desktop in your browser
 
+[Start a desktop](../../actions/workflows/windows-desktop.yml) · [Get the Android app](../../releases/tag/apk-latest) · [Project page](docs/index.html)
+
 This repo starts a real Windows machine on GitHub's servers and gives you a link to it. Open the link in the Quest browser, on an iPad, or on a phone, and you see and control the Windows desktop.
 
 The machine is wiped every time a session ends. Nothing you install stays.
@@ -13,7 +15,9 @@ The machine is wiped every time a session ends. Nothing you install stays.
 ## Start a desktop
 
 1. Open the **Actions** tab, choose **Windows desktop**, then **Run workflow**.
-2. Pick how many minutes you want (5 to 340) and start it.
+2. Pick how many minutes you want (5 to 340). You can also change:
+   - **Apps:** a comma-separated list of [Chocolatey](https://community.chocolatey.org/packages) names to install. The default is `googlechrome,notepadplusplus,7zip,vscode,vlc`. Add more, like `git,python,nodejs,obs-studio,gimp,audacity`, or clear the box to install nothing. Every app adds a minute or two to the start time.
+   - **Restore:** when ticked, the files you saved in `C:\work` last time come back (they are kept for 7 days).
 3. Wait about 3 to 5 minutes. Open the run. In the log, or in the run's **Summary** page, you will see a line that says `OPEN THIS LINK`.
 4. Open that link in the Quest browser or on your iPad. Type your `VNC_PASSWORD` when asked.
 

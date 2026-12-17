@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue OS: Windows in your browser</title>
+<meta name="description" content="Free Windows desktop you open from any browser, powered by GitHub Actions. Works in the Quest browser, on iPad and on phones.">
+<style>
+  :root { --bg:#0a0f1f; --ink:#f4f7ff; --dim:#a7b2d4; --glass:rgba(255,255,255,.09); --edge:rgba(255,255,255,.25); --accent:#5ee7ff; --pink:#ff6bd6; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(120% 80% at 50% 0%, #1a2a5e 0%, var(--bg) 60%) fixed; color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 28px; }
+  .hero { text-align:center; padding: 28px 8px 8px; }
+  h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: 0 0 8px; letter-spacing: -.02em; }
+  h1 span { background: linear-gradient(135deg,var(--accent),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { color: var(--dim); max-width: 52ch; margin: 0 auto 20px; font-size: 1.1rem; }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  a.btn { display:inline-block; padding:14px 26px; border-radius:999px; font-weight:600; text-decoration:none; color:#061022; background:linear-gradient(135deg,var(--accent),#9bf0ff); }
+  a.btn.alt { color:var(--ink); background:var(--glass); border:1px solid var(--edge); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:var(--glass); border:1px solid var(--edge); border-radius:22px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:1.05rem; }
+  .card p { margin:0; color:var(--dim); font-size:.95rem; }
+  h2 { margin:0 0 12px; }
+  ol { margin:0; padding-left:1.2em; color:var(--dim); display:grid; gap:8px; }
+  ol b { color:var(--ink); }
+  .warn { border-color: rgba(255,180,84,.6); }
+  code { background:rgba(255,255,255,.1); padding:2px 6px; border-radius:6px; }
+  footer { text-align:center; color:var(--dim); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1><span>Blue OS</span></h1>
+    <p>A real Windows desktop that runs on GitHub's servers and opens in any browser. Quest browser, iPad, phone or laptop.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/bluejaygr/Blueosjkitswindows/actions/workflows/windows-desktop.yml">Start a desktop</a>
+      <a class="btn alt" href="https://github.com/bluejaygr/Blueosjkitswindows/releases/tag/apk-latest">Download the Android app</a>
+      <a class="btn alt" href="https://github.com/bluejaygr/Blueosjkitswindows">View the code</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h3>Free to run</h3><p>Uses GitHub's own runners. Public repos run free. No card, no subscription.</p></div>
+    <div class="card"><h3>Your apps, ready</h3><p>Pick apps when you start it: Chrome, VS Code, Notepad++, 7-Zip, VLC and anything on Chocolatey.</p></div>
+    <div class="card"><h3>Files come back</h3><p>Save to <code>C:\work</code>. Next session it is restored automatically for 7 days.</p></div>
+    <div class="card"><h3>Any screen</h3><p>Works in the Quest browser, iPad, phones and laptops. No install needed.</p></div>
+    <div class="card"><h3>Android app</h3><p>An optional app finds your newest desktop link for you. Sideload it on a Quest or Android phone.</p></div>
+    <div class="card"><h3>Wiped each time</h3><p>Nothing stays on the machine. That keeps it clean and private.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Start in four steps</h2>
+    <ol>
+      <li><b>Copy it.</b> Fork the repo or ask the owner to run it.</li>
+      <li><b>Add a password.</b> Settings, Secrets and variables, Actions, new secret named <code>VNC_PASSWORD</code>, 6 to 8 characters.</li>
+      <li><b>Run it.</b> Actions tab, Windows desktop, Run workflow. Pick minutes and apps.</li>
+      <li><b>Open the link.</b> After about 5 minutes the run prints <code>OPEN THIS LINK</code>. Type your password.</li>
+    </ol>
+  </section>
+
+  <section class="card warn">
+    <h2>Good to know</h2>
+    <ol>
+      <li>There is no graphics card. Roblox Studio may be slow or not run, and SteamVR will not work.</li>
+      <li>Runs are capped at about 6 hours.</li>
+      <li>GitHub says Actions are meant for building and testing software. Remote desktop use could get an account limited. Keep sessions short.</li>
+      <li>Do not sign in to important accounts on this machine.</li>
+    </ol>
+  </section>
+
+  <footer>Blue OS is an unofficial project. It is not made by or connected to Microsoft or GitHub.</footer>
+</main>
+</body>
+</html>

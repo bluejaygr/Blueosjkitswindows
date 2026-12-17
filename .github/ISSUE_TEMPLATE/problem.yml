@@ -1,0 +1,22 @@
+name: Something is broken
+description: The desktop or the app did not work
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - Windows desktop workflow
+        - Build APK workflow
+        - Android app
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Paste the error from the failed step in the Actions log if you have one. Do not paste your password.
+    validations:
+      required: true
