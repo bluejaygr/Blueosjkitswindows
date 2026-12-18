@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Blue OS desktop</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0a0f1f; color:#f4f7ff; font:18px/1.5 system-ui,-apple-system,sans-serif; text-align:center; padding:24px; }
+  a { color:#5ee7ff; }
+  .box { max-width:420px; display:grid; gap:12px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Blue OS</h1>
+  <p id="msg">Looking for a running desktop...</p>
+  <p id="more" hidden></p>
+</div>
+<script>
+(function () {
+  var msg = document.getElementById('msg'), more = document.getElementById('more');
+  fetch('https://raw.githubusercontent.com/bluejaygr/Blueosjkitswindows/main/current-link.txt?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('none'); return r.text(); })
+    .then(function (t) {
+      t = t.trim();
+      if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\//.test(t)) {
+        msg.textContent = 'Found it. Opening your desktop...';
+        location.replace(t);
+      } else { throw new Error('none'); }
+    })
+    .catch(function () {
+      msg.textContent = 'No desktop is running right now.';
+      more.hidden = false;
+      more.innerHTML = 'Start one: <a href="https://github.com/bluejaygr/Blueosjkitswindows/actions/workflows/windows-desktop.yml">Windows</a> or <a href="https://github.com/bluejaygr/Blueosjkitswindows/actions/workflows/macos-desktop.yml">Mac</a>. Then come back here in about 5 minutes.';
+    });
+})();
+</script>
+</body>
+</html>
