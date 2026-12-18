@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "android/**"
+      - "profiles/**"
       - ".github/workflows/build-apk.yml"
 
 permissions:
@@ -42,6 +43,6 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk BlueOS.apk
           gh release delete apk-latest --cleanup-tag --yes || true
-          gh release create apk-latest BlueOS.apk \
-            --title "Blue OS app (APK)" \
-            --notes "Android app that opens the Windows desktop link. Debug-signed, for sideloading."
+          gh release create apk-latest BlueOS.apk profiles/BlueOS.mobileconfig \
+            --title "Blue OS downloads" \
+            --notes "BlueOS.apk: Android app (debug-signed, for sideloading). BlueOS.mobileconfig: iPad profile that adds Blue OS icons to the home screen. Save it to the Files app and tap it, then install it in Settings."

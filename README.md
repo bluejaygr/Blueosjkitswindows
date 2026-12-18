@@ -34,7 +34,7 @@ The **macOS desktop** workflow does the same thing with a real Mac. Run it from 
 
 `profiles/BlueOS.mobileconfig` is a configuration profile for iPad. It adds four icons to your home screen: **Blue OS** (project page), **Open desktop** (finds your running desktop and opens it), **Start Windows** and **Start Mac**. It changes no settings and installs no apps, and you can remove it any time in Settings.
 
-1. Get the file onto the iPad. Download `BlueOS.mobileconfig` from this repo, save it to the **Files** app, and tap it there. (Safari may not offer to install it straight from GitHub.)
+1. Get the file onto the iPad. Download `BlueOS.mobileconfig` from the [Releases page](../../releases/tag/apk-latest), save it to the **Files** app, and tap it there. (Safari may not offer to install it straight from GitHub.)
 2. Open **Settings**. Tap **Profile Downloaded**, then **Install**. iPadOS warns that the profile is not signed, because signing needs a paid Apple certificate. It only contains the four links.
 3. Two of the icons, **Blue OS** and **Open desktop**, need GitHub Pages turned on: **Settings**, **Pages**, branch `main`, folder `/docs`. Until then they show a "not found" page. The two Start icons work right away.
 
