@@ -21,6 +21,15 @@ The machine is wiped every time a session ends. Nothing you install stays.
 3. Wait about 3 to 5 minutes. Open the run. In the log, or in the run's **Summary** page, you will see a line that says `OPEN THIS LINK`.
 4. Open that link in the Quest browser or on your iPad. Type your `VNC_PASSWORD` when asked.
 
+## A Mac desktop for your iPad
+
+The **macOS desktop** workflow does the same thing with a real Mac. Run it from the **Actions** tab the same way, with the same `VNC_PASSWORD` secret, then open the printed link in Safari on your iPad. You can pick Homebrew apps to install, and files you save in `~/work` come back next session.
+
+- **Not tested, and the riskiest part is turning on screen sharing.** Newer macOS versions can refuse remote control until a permission is granted by hand, and a script cannot grant it. If the step "Turn on screen sharing" fails, copy me the error and we will work around it.
+- **Apple's rules.** This runs on GitHub's own Apple computers, which is how Apple allows macOS to be used. You cannot install it on your iPad or anywhere else.
+- **iPad tips.** Safari works best. Tap to click, use two fingers to scroll, and add an on-screen or Bluetooth keyboard for typing.
+- **Cost.** Public repos run free. In a private repo, Mac minutes count ten times against your free allowance.
+
 ## The Blue OS app (APK)
 
 The **Build APK** workflow builds a small Android app for the headset. It opens your desktop link full screen, and it can fetch the newest link from this repo, so you do not have to type it.

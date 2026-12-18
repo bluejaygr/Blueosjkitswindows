@@ -1,0 +1,152 @@
+name: macOS desktop
+
+# Starts a real Mac on GitHub's servers and gives you a link to see and control
+# it in Safari on an iPad (or any browser). Run it from the Actions tab with
+# "Run workflow". The Mac is wiped when the run ends.
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to keep the Mac on (5 to 340)"
+        required: true
+        default: "120"
+      apps:
+        description: "Apps to install with Homebrew, separated by commas. Leave blank for none."
+        required: false
+        default: "visual-studio-code,firefox"
+      restore:
+        description: "Bring back the files you saved in ~/work last time"
+        type: boolean
+        default: true
+
+concurrency:
+  group: macos-desktop
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    runs-on: macos-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write
+    env:
+      VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+      MINUTES: ${{ inputs.minutes }}
+      APPS: ${{ inputs.apps }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the password secret
+        run: |
+          if [ "${#VNC_PASSWORD}" -lt 6 ] || [ "${#VNC_PASSWORD}" -gt 8 ]; then
+            echo "Add a repository secret named VNC_PASSWORD that is 6 to 8 characters long. See the README."
+            exit 1
+          fi
+          mkdir -p "$HOME/work"
+          echo "Save anything you want to keep in this folder. It is uploaded when the session ends. To end early, create a file named STOP.txt in this folder." > "$HOME/work/README.txt"
+
+      - name: Bring back last session's files
+        if: ${{ inputs.restore }}
+        continue-on-error: true
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mac-work-folder&per_page=10" --jq '[.artifacts[] | select(.expired==false)] | .[0].id // empty')
+          if [ -z "$id" ]; then echo "No saved files found. Starting fresh."; exit 0; fi
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" -o /tmp/restore.zip
+          unzip -oq /tmp/restore.zip -d "$HOME/work"
+          echo "Restored your files from the last session into ~/work."
+
+      - name: Keep the Mac awake
+        continue-on-error: true
+        run: |
+          sudo pmset -a sleep 0 displaysleep 0 disksleep 0
+          (caffeinate -dimsu &)
+
+      - name: Install your apps
+        if: ${{ inputs.apps != '' }}
+        continue-on-error: true
+        run: |
+          IFS=',' read -ra LIST <<< "$APPS"
+          for a in "${LIST[@]}"; do
+            a=$(echo "$a" | tr -d ' ' | tr 'A-Z' 'a-z')
+            if [[ "$a" =~ ^[a-z0-9][a-z0-9@._+-]*$ ]]; then
+              echo "Installing $a"
+              brew install --cask "$a" || brew install "$a" || echo "Could not install $a. Skipping it."
+            fi
+          done
+
+      - name: Turn on screen sharing
+        run: |
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -clientopts -setvncpw -vncpw "$VNC_PASSWORD" \
+            -restart -agent -privs -all
+          up=0
+          for i in $(seq 1 30); do
+            if nc -z 127.0.0.1 5900; then up=1; break; fi
+            sleep 2
+          done
+          if [ "$up" != 1 ]; then
+            echo "Screen sharing did not start on port 5900. Newer macOS versions can block this until the Screen Recording permission is granted, which cannot be done by script. See the README."
+            exit 1
+          fi
+
+      - name: Start the browser viewer
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet websockify
+          git clone --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git /tmp/noVNC
+          nohup /tmp/venv/bin/python -m websockify --web /tmp/noVNC 127.0.0.1:6080 127.0.0.1:5900 > /tmp/websockify.log 2>&1 &
+          sleep 5
+          nc -z 127.0.0.1 6080 || { echo "The browser viewer did not start on port 6080."; cat /tmp/websockify.log; exit 1; }
+
+      - name: Open the tunnel and print the link
+        run: |
+          brew install cloudflared
+          nohup cloudflared tunnel --url http://127.0.0.1:6080 --no-autoupdate --logfile /tmp/cloudflared.log > /dev/null 2>&1 &
+          url=""
+          for i in $(seq 1 45); do
+            sleep 2
+            url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared.log 2>/dev/null | head -1 || true)
+            [ -n "$url" ] && break
+          done
+          if [ -z "$url" ]; then echo "The tunnel did not give a link. Run the workflow again."; exit 1; fi
+          link="$url/vnc.html?autoconnect=1&resize=scale"
+          echo "OPEN THIS LINK: $link"
+          echo "Password: the VNC_PASSWORD secret you saved."
+          {
+            echo "### Your Mac is up"
+            echo
+            echo "Open: $link"
+            echo
+            echo "Password: your VNC_PASSWORD secret."
+            echo
+            echo "To end early, create ~/work/STOP.txt or cancel this run."
+          } >> "$GITHUB_STEP_SUMMARY"
+          bash "$GITHUB_WORKSPACE/scripts/set-link.sh" "$link"
+
+      - name: Keep the Mac on
+        run: |
+          mins=$(( MINUTES < 5 ? 5 : (MINUTES > 340 ? 340 : MINUTES) ))
+          end=$(( $(date +%s) + mins * 60 ))
+          echo "The Mac stays on for $mins minutes, or until ~/work/STOP.txt exists."
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if [ -f "$HOME/work/STOP.txt" ]; then echo "STOP.txt found, ending."; break; fi
+            sleep 15
+          done
+
+      - name: Clear the saved link
+        if: always()
+        run: bash "$GITHUB_WORKSPACE/scripts/set-link.sh" "none"
+
+      - name: Save the work folder
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-work-folder
+          path: ~/work
+          if-no-files-found: ignore
+          retention-days: 7
